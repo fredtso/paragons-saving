@@ -1,0 +1,1 @@
+{"name":"independent-savings-signup","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test","admin":"node admin.mjs"},"engines":{"node":">=24"}}
