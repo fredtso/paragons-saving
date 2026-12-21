@@ -171,7 +171,7 @@
 
         <div class="tab-bar">
             <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Sign In</button>
-            <button class="tab-btn" id="signupTab" onclick="switchTab('signup')">Create Account</button>
+            <button class="tab-btn" id="signupTab" onclick="switchTab('signup')">New membership</button>
         </div>
 
         <div class="card">
@@ -201,53 +201,13 @@
 
             <!-- SIGNUP -->
             <div class="form-section" id="signupSection">
-                <div class="form-title">Create your account</div>
-                <div class="form-subtitle">Join Paragons Saving community today</div>
-                <div class="name-row">
-                    <div class="input-group">
-                        <label for="firstNameInput">First Name</label>
-                        <input class="input-field" type="text" id="firstNameInput" placeholder="John">
-                    </div>
-                    <div class="input-group">
-                        <label for="lastNameInput">Last Name</label>
-                        <input class="input-field" type="text" id="lastNameInput" placeholder="Doe">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label for="signupEmail">Email Address</label>
-                    <input class="input-field" type="email" id="signupEmail" placeholder="you@example.com">
-                    <div class="field-error" id="signupEmailErr">Please enter a valid email</div>
-                </div>
-                <div class="input-group">
-                    <label for="phoneInput">Phone Number</label>
-                    <input class="input-field" type="tel" id="phoneInput" placeholder="+256 700 000 000">
-                </div>
-                <div class="input-group">
-                    <label for="signupPass">Password</label>
-                    <div class="input-wrapper">
-                        <input class="input-field" type="password" id="signupPass" placeholder="Minimum 6 characters">
-                        <span class="input-icon" id="toggleSignup" title="Show password">👁</span>
-                    </div>
-                    <div class="field-error" id="signupPassErr">Password must be at least 6 characters</div>
-                </div>
-                <div class="input-group">
-                    <label for="confirmPass">Confirm Password</label>
-                    <input class="input-field" type="password" id="confirmPass" placeholder="Repeat password">
-                    <div class="field-error" id="confirmPassErr">Passwords do not match</div>
-                </div>
-                <div class="terms-check">
-                    <input type="checkbox" id="termsCheck">
-                    <label for="termsCheck" style="text-transform:none;letter-spacing:0;font-size:12px;color:rgba(255,255,255,0.38);">
-                        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
-                    </label>
-                </div>
-                <button class="primary-btn" id="signUpBtn" onclick="handleSignup()" style="margin-top:14px;">
-                    <div class="btn-loader" id="signupLoader"></div>
-                    <span id="signupBtnText">Create Account</span>
-                </button>
+                <div class="form-title">Request membership</div>
+                <p class="form-subtitle">New applications use the Paragons Membership portal. Sign in with ChatGPT there and submit a request for approval.</p>
+                <p class="form-subtitle">The new portal does not move balances or replace existing savings accounts.</p>
+                <a class="primary-btn" href="https://paragons-membership.manzi-sharif-7861.chatgpt.site" style="display:block;text-align:center;text-decoration:none;margin-top:14px;">Open the membership portal</a>
             </div>
         </div>
-        <div class="bottom-note" id="bottomNote">🔒 Secured with 256-bit encryption</div>
+        <div class="bottom-note" id="bottomNote">Existing member access · New applicants use the membership portal</div>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -312,7 +272,6 @@
             });
         }
         makeToggle('toggleLogin', 'passwordInput');
-        makeToggle('toggleSignup', 'signupPass');
 
         // ===== LOADING STATE =====
         function setLoading(btnId, loaderId, textId, on, label) {
@@ -374,60 +333,10 @@
                 });
         }
 
-        // ===== SIGNUP =====
-        function handleSignup() {
-            const fn  = document.getElementById('firstNameInput').value.trim();
-            const ln  = document.getElementById('lastNameInput').value.trim();
-            const em  = document.getElementById('signupEmail').value.trim();
-            const ph  = document.getElementById('phoneInput').value.trim();
-            const pw  = document.getElementById('signupPass').value.trim();
-            const cp  = document.getElementById('confirmPass').value.trim();
-            const tc  = document.getElementById('termsCheck').checked;
-            let ok = true;
-
-            ['signupEmail','signupPass','confirmPass'].forEach(id => document.getElementById(id).classList.remove('error'));
-            ['signupEmailErr','signupPassErr','confirmPassErr'].forEach(id => document.getElementById(id).style.display = 'none');
-
-            if (!fn || !ln)  { showToast('Please enter your first and last name.', 'error'); ok = false; }
-            if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-                document.getElementById('signupEmail').classList.add('error');
-                document.getElementById('signupEmailErr').style.display = 'block'; ok = false;
-            }
-            if (pw.length < 6) {
-                document.getElementById('signupPass').classList.add('error');
-                document.getElementById('signupPassErr').style.display = 'block'; ok = false;
-            }
-            if (pw !== cp) {
-                document.getElementById('confirmPass').classList.add('error');
-                document.getElementById('confirmPassErr').style.display = 'block'; ok = false;
-            }
-            if (!tc) { showToast('Please accept the Terms of Service to continue.', 'error'); ok = false; }
-            if (!ok) return;
-
-            setLoading('signUpBtn', 'signupLoader', 'signupBtnText', true);
-
-            fetch(SCRIPT_URL, {
-                method: 'POST', mode: 'no-cors', cache: 'no-cache',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'signup', firstName: fn, lastName: ln, email: em, phone: ph, password: pw })
-            })
-            .then(() => {
-                setLoading('signUpBtn', 'signupLoader', 'signupBtnText', false, 'Create Account');
-                showToast('✓ Registration submitted! Your admin will review and approve your account shortly.', 'success', 7000);
-                ['firstNameInput','lastNameInput','signupEmail','phoneInput','signupPass','confirmPass'].forEach(id => document.getElementById(id).value = '');
-                document.getElementById('termsCheck').checked = false;
-                setTimeout(() => switchTab('login'), 3500);
-            })
-            .catch(() => {
-                setLoading('signUpBtn', 'signupLoader', 'signupBtnText', false, 'Create Account');
-                showToast('Connection error. Please try again.', 'error');
-            });
-        }
-
         document.addEventListener('keydown', e => {
             if (e.key !== 'Enter') return;
+            if (e.target?.tagName === 'BUTTON' || e.target?.tagName === 'A') return;
             if (document.getElementById('loginSection').classList.contains('active')) handleLogin();
-            else handleSignup();
         });
     </script>
 </body>
